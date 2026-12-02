@@ -1,0 +1,13 @@
+[11:26:26] Initialized system: 800 pilgrims, 30 locations, 55 paths.
+[11:26:26] Moved Pilgrim #1002 from Zone 12 to Zone 9
+[11:26:26] Moved Pilgrim #1002 from Zone 9 to Zone 12
+[11:26:26] Gate enqueue: Pilgrim #1003 -> Zone 5
+[11:26:26] Gate enqueue: Pilgrim #1004 -> Zone 5
+[11:26:26] Moved Pilgrim #1003 from Zone 10 to Zone 5
+[11:26:26] Moved Pilgrim #1004 from Zone 21 to Zone 5
+[11:26:26] Reported Incident #5061 (Heatstroke, Sev 1) at Zone 15
+[11:26:26] Dispatched Incident #5056 to Jamarat_Medical_Station_2 (Cost: 17 min)
+[11:26:26] Blocked Path #24
+[11:26:26] UNDO: Blocked Path #24
+[11:26:26] Simulated crowd surge at Zone #19 (Undoable)
+[11:26:26] UNDO: Reverted crowd surge at Zone 19

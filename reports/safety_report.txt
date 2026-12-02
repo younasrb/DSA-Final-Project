@@ -1,0 +1,25 @@
+====================================================================
+      HAJJ CROWD MANAGEMENT & SAFETY SYSTEM - ANALYTICS REPORT
+====================================================================
+
+1. SYSTEM SUMMARY
+   - Total Registered Pilgrims : 800
+   - Hash Table Load Factor    : 0.79 (Max Chain: 1)
+   - AVL Tree Height (n=800) : 11
+   - Pending Medical Triage    : 60
+
+2. CRITICAL & WARNING ZONES (>=75% Capacity)
+   - [2] Mataf_Inner_Courtyard: 365/400 (91.2%)
+   - [3] Safa_Marwah_Masaa_Corridor: 340/450 (75.6%)
+   - [10] Mina_Camp_Sector_B: 244/300 (81.3%)
+   - [12] Mina_Camp_Sector_D: 275/300 (91.7%)
+   - [15] Jamarat_Bridge_Ground_Level: 390/450 (86.7%)
+   - [16] Jamarat_Bridge_Level_1: 330/400 (82.5%)
+   - [27] Mount_Mercy_Jabal_al_Rahmah: 355/400 (88.8%)
+
+3. HOSPITAL READINESS
+   - Ajyad_Emergency_Clinic (Loc 4): 18/120 beds free, 5 ambulances ready
+   - Mina_Al_Wadi_Hospital (Loc 13): 24/150 beds free, 7 ambulances ready
+   - Mina_Emergency_Hospital (Loc 14): 14/160 beds free, 6 ambulances ready
+   - Jamarat_Medical_Station_2 (Loc 19): 10/100 beds free, 3 ambulances ready
+   - Arafat_General_Field_Hospital (Loc 24): 42/180 beds free, 9 ambulances ready

@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hajj Crowd Management & Safety Control Center</title>
+<style>
+  :root {
+    --bg: #0b1117;
+    --panel: #121a23;
+    --panel-alt: #182330;
+    --border: #253445;
+    --text: #e6edf3;
+    --muted: #8b9bb0;
+    --emerald: #10b981;
+    --gold: #f59e0b;
+    --red: #ef4444;
+    --cyan: #38bdf8;
+    --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    background: linear-gradient(135deg, #0d1f1a 0%, #101923 65%, #1d1a10 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-badge {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--emerald), var(--gold));
+    display: grid; place-items: center; font-weight: 800; color: #081014; font-size: 18px;
+  }
+  .brand h1 { font-size: 19px; font-weight: 700; letter-spacing: 0.3px; }
+  .brand p { font-size: 12px; color: var(--muted); }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .container { max-width: 1420px; margin: 0 auto; padding: 18px 22px 40px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .kpi .label { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.6px; }
+  .kpi .val { font-size: 22px; font-weight: 700; margin-top: 4px; color: var(--emerald); }
+  .kpi .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+  .tab-btn {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 9px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--emerald); }
+  .tab-btn.active { background: rgba(16, 185, 129, 0.14); color: var(--emerald); border-color: var(--emerald); }
+
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
+  .grid-even { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+  @media (max-width: 1050px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .card h2 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ds-tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--cyan);
+    font-weight: 600;
+  }
+
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: end; }
+  .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 110px; }
+  .field label { font-size: 11px; color: var(--muted); }
+  input, select {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-size: 13px;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: var(--emerald); }
+
+  button.btn {
+    background: var(--emerald);
+    color: #05120e;
+    border: none;
+    border-radius: 7px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  button.btn:hover { opacity: 0.9; }
+  button.btn-sec { background: var(--panel-alt); color: var(--text); border: 1px solid var(--border); }
+  button.btn-warn { background: var(--gold); color: #1a1102; }
+  button.btn-danger { background: var(--red); color: #fff; }
+  button.btn-cyan { background: var(--cyan); color: #05131c; }
+
+  canvas {
+    width: 100%;
+    background: #090f15;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: block;
+  }
+  #mapCanvas { cursor: pointer; height: 460px; }
+  #benchCanvas { height: 320px; }
+
+  .legend {
+    display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted);
+    margin-top: 8px;
+  }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+
+  .status-box {
+    background: #0c141d;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    margin-top: 8px;
+    min-height: 44px;
+  }
+  .pill {
+    display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700;
+  }
+  .pill-ok { background: rgba(16,185,129,.18); color: var(--emerald); }
+  .pill-warn { background: rgba(245,158,11,.18); color: var(--gold); }
+  .pill-crit { background: rgba(239,68,68,.2); color: var(--red); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+  .scroll-box { max-height: 290px; overflow-y: auto; margin-top: 6px; }
+
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; z-index: 999;
+    background: #13222e; border: 1px solid var(--emerald); color: var(--text);
+    padding: 10px 15px; border-radius: 8px; font-size: 13px; display: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">H</div>
+    <div>
+      <h1>Hajj Crowd Management & Safety Control Center</h1>
+      <p>100% C++17 DSA Engine &bull; Hash Table &bull; AVL Tree &bull; Min-Heap &bull; Doubly Linked List &bull; Circular Queue &bull; Weighted Graph (Dijkstra + BFS)</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-warn" onclick="runUndo()">Undo Last Action (Stack)</button>
+    <button class="btn btn-sec" onclick="exportReport()">Export Reports</button>
+    <button class="btn" onclick="refreshState()">Refresh State</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tabMap', this)">1. Live Hajj Map & Routing</button>
+    <button class="tab-btn" onclick="switchTab('tabPilgrims', this)">2. Pilgrim Search (Hash & AVL)</button>
+    <button class="tab-btn" onclick="switchTab('tabTriage', this)">3. Gate Queue & Medical Triage</button>
+    <button class="tab-btn" onclick="switchTab('tabBench', this)">4. Sorting Benchmark (chrono)</button>
+    <button class="tab-btn" onclick="switchTab('tabAudit', this)">5. Zone Density, Hospitals & Log</button>
+  </div>
+
+  <!-- TAB 1: MAP & ROUTING -->
+  <div id="tabMap" class="tab-pane active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Interactive Makkah &ndash; Mina &ndash; Arafat Topology <span class="ds-tag">Graph + Dijkstra + BFS</span></h2>
+        <canvas id="mapCanvas" width="880" height="460"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#10b981"></i>Normal (&lt;75%)</span>
+          <span><i class="dot" style="background:#f59e0b"></i>Warning (75&ndash;89%)</span>
+          <span><i class="dot" style="background:#ef4444"></i>Critical (&ge;90%)</span>
+          <span><i class="dot" style="background:#38bdf8"></i>Hospital / Active Route</span>
+          <span><i class="dot" style="background:#a78bfa"></i>Safe Exit</span>
+          <span style="color:#ef4444">--- Blocked Path</span>
+        </div>
+        <div class="status-box" id="routeOutput">Click any node on the map to inspect its Doubly Linked List roster, or compute a Dijkstra route on the right.</div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card">
+          <h2>Evacuation & Safe Routing <span class="ds-tag">Dijkstra + Stack</span></h2>
+          <div class="row">
+            <div class="field"><label>Start Zone</label><select id="routeStart"></select></div>
+            <div class="field"><label>Target Zone</label><select id="routeEnd"></select></div>
+          </div>
+          <div class="row">
+            <label style="font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px;">
+              <input type="checkbox" id="routeAmb" /> Ambulance-Accessible Only
+            </label>
+          </div>
+          <div class="row">
+            <button class="btn btn-cyan" onclick="computeRoute(false)">Find Safest Route</button>
+            <button class="btn" onclick="computeRoute(true)">Nearest Safe Exit</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Corridor Control & Crowd Surge <span class="ds-tag">Undo Stack</span></h2>
+          <div class="row">
+            <div class="field"><label>Path ID (1&ndash;55)</label><input type="number" id="ctrlPathId" value="24" min="1" max="55" /></div>
+            <button class="btn btn-danger" onclick="toggleBlock(true)">Block</button>
+            <button class="btn" onclick="toggleBlock(false)">Unblock</button>
+          </div>
+          <div class="row">
+            <div class="field"><label>Congestion (1.0&ndash;5.0)</label><input type="number" id="ctrlCong" value="2.5" step="0.1" min="1" max="5" /></div>
+            <button class="btn btn-sec" onclick="setCongestion()">Update Weight</button>
+          </div>
+          <div class="row" style="border-top:1px solid var(--border); padding-top:10px;">
+            <div class="field"><label>Simulate Surge Zone</label><select id="surgeZone"></select></div>
+            <button class="btn btn-warn" onclick="runSurge()">Simulate Surge</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Selected Zone Roster <span class="ds-tag">Doubly Linked List</span></h2>
+          <div id="zoneInspector" class="scroll-box" style="max-height:170px;">
+            <span style="color:var(--muted); font-size:12px;">Click a node on the map to view its active Linked List occupants.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: PILGRIMS (HASH + AVL + SEARCH) -->
+  <div id="tabPilgrims" class="tab-pane">
+    <div class="grid-even">
+      <div class="card">
+        <h2>Instant Checkpoint Verification <span class="ds-tag">Hash Table O(1)</span></h2>
+        <div class="row">
+          <div class="field"><label>Pilgrim ID (1001&ndash;1800)</label><input type="number" id="hashIdInput" value="1001" /></div>
+          <button class="btn" onclick="lookupHash(true)">Lookup ID</button>
+        </div>
+        <div class="row">
+          <div class="field"><label>Passport No (e.g. ID126225)</label><input type="text" id="hashPassInput" placeholder="PK..." /></div>
+          <button class="btn btn-cyan" onclick="lookupHash(false)">Lookup Passport</button>
+        </div>
+        <div class="status-box" id="hashResult">Enter a Pilgrim ID or Passport Number to perform O(1) hash lookup.</div>
+      </div>
+
+      <div class="card">
+        <h2>Name / Nationality Search <span class="ds-tag">Linear Search O(n)</span></h2>
+        <div class="row">
+          <div class="field"><label>Keyword (e.g. Pakistan, Bilal)</label><input type="text" id="linQuery" value="Pakistan" /></div>
+          <button class="btn" onclick="runLinearSearch()">Search</button>
+        </div>
+        <div class="scroll-box" id="linearResult"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h2>High-Risk Age Range Query <span class="ds-tag">AVL Tree O(log n + k)</span></h2>
+      <div class="row">
+        <div class="field" style="max-width:160px;"><label>Min Age</label><input type="number" id="avlMin" value="70" min="18" max="90" /></div>
+        <div class="field" style="max-width:160px;"><label>Max Age</label><input type="number" id="avlMax" value="85" min="18" max="90" /></div>
+        <button class="btn" onclick="runAvlQuery()">Run AVL Range Search</button>
+      </div>
+      <div id="avlMeta" style="font-size:12px; color:var(--muted);"></div>
+      <div class="scroll-box" id="avlResult"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: GATE QUEUE & MEDICAL TRIAGE -->
+  <div id="tabTriage" class="tab-pane">
+    <div class="grid-even">
+      <div class="card">
+        <h2>Gate Turnstile Admission <span class="ds-tag">Circular Queue (FIFO)</span></h2>
+        <div class="row">
+          <div class="field"><label>Pilgrim ID</label><input type="number" id="gatePid" value="1005" /></div>
+          <div class="field"><label>Target Zone</label><select id="gateZone"></select></div>
+          <button class="btn" onclick="gateEnqueue()">Enqueue</button>
+        </div>
+        <div class="row">
+          <div class="field" style="max-width:160px;"><label>Admit Batch Size</label><input type="number" id="gateBatch" value="3" min="1" max="50" /></div>
+          <button class="btn btn-cyan" onclick="gateAdmit()">Admit FIFO Batch</button>
+        </div>
+        <div class="scroll-box" id="gateQueueBox"></div>
+      </div>
+
+      <div class="card">
+        <h2>Medical Triage & Ambulance Dispatch <span class="ds-tag">Min-Heap + Dijkstra</span></h2>
+        <div class="row">
+          <div class="field"><label>Pilgrim ID</label><input type="number" id="incPid" value="1011" /></div>
+          <div class="field"><label>Location</label><select id="incLoc"></select></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Incident Type</label><input type="text" id="incType" value="Heatstroke" /></div>
+          <div class="field" style="max-width:150px;"><label>Severity (1=Crit..5)</label><input type="number" id="incSev" value="1" min="1" max="5" /></div>
+          <button class="btn btn-warn" onclick="reportIncident()">Add Incident</button>
+        </div>
+        <div class="row">
+          <button class="btn btn-danger" onclick="dispatchEmergency()">Dispatch Highest-Priority Emergency &rarr; Nearest Hospital</button>
+        </div>
+        <div class="status-box" id="dispatchBox">Click Dispatch to pop the root of the Min-Heap and route to the nearest hospital with available beds.</div>
+        <div class="scroll-box" id="triageBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: SORTING BENCHMARK -->
+  <div id="tabBench" class="tab-pane">
+    <div class="card">
+      <h2>C++ <code>std::chrono</code> Sorting Benchmark <span class="ds-tag">Insertion / Merge / Quick / Heap</span></h2>
+      <div class="row">
+        <div class="field" style="max-width:220px;">
+          <label>Sort Key</label>
+          <select id="benchKey">
+            <option value="2">Age (800 records)</option>
+            <option value="1">Pilgrim ID (800 records)</option>
+            <option value="3">Risk Score (800 records)</option>
+          </select>
+        </div>
+        <button class="btn" onclick="runBenchmark()">Run Live C++ Benchmark</button>
+      </div>
+      <canvas id="benchCanvas" width="960" height="320"></canvas>
+      <div id="benchTable"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: OVERVIEW, HOSPITALS & AUDIT LOG -->
+  <div id="tabAudit" class="tab-pane">
+    <div class="grid-even">
+      <div class="card">
+        <h2>Field Hospitals Readiness</h2>
+        <div class="scroll-box" id="hospitalBox"></div>
+      </div>
+      <div class="card">
+        <h2>Control Room Audit Log</h2>
+        <div class="scroll-box" id="auditBox"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <h2>All 30 Hajj Zones Occupancy</h2>
+      <div class="scroll-box" style="max-height:360px;" id="zonesTableBox"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let state = null;
+let activeRouteNodes = [];
+let selectedZoneId = null;
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3400);
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  btn.classList.add("active");
+  if (id === "tabMap") drawMap();
+}
+
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+async function apiGet(url) {
+  const res = await fetch(url);
+  return res.json();
+}
+
+async function apiPost(url, bodyObj) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(bodyObj || {})
+  });
+  return res.json();
+}
+
+async function refreshState() {
+  state = await apiGet("/api/state");
+  renderKPIs();
+  populateSelects();
+  renderTriageAndGate();
+  renderAuditAndHospitals();
+  drawMap();
+}
+
+function renderKPIs() {
+  const s = state.summary;
+  const cards = [
+    { label: "Pilgrims (Vector)", val: s.pilgrims, sub: "CSV Master Registry" },
+    { label: "Hash Table", val: s.hash_entries, sub: `LF ${s.hash_load_factor} | Chain ${s.hash_max_chain}` },
+    { label: "AVL Tree", val: `H = ${s.avl_height}`, sub: `${s.avl_nodes} balanced nodes` },
+    { label: "Hajj Graph", val: `${s.vertices} / ${s.edges}`, sub: "Locations / Paths" },
+    { label: "Triage Min-Heap", val: s.pending_triage, sub: "Pending emergencies" },
+    { label: "Gate FIFO Queue", val: s.gate_queue, sub: "Waiting turnstile" },
+    { label: "Undo Stack", val: s.undo_stack, sub: "Reversible actions" }
+  ];
+  document.getElementById("kpiGrid").innerHTML = cards.map(c =>
+    `<div class="kpi"><div class="label">${c.label}</div><div class="val">${c.val}</div><div class="sub">${c.sub}</div></div>`
+  ).join("");
+}
+
+function populateSelects() {
+  const opts = state.locations.map(l => `<option value="${l.id}">[${l.id}] ${esc(l.name)}</option>`).join("");
+  ["routeStart", "routeEnd", "gateZone", "incLoc", "surgeZone"].forEach(id => {
+    const el = document.getElementById(id);
+    const prev = el.value;
+    el.innerHTML = opts;
+    if (prev !== "") el.value = prev;
+  });
+  if (!document.getElementById("routeStart").dataset.init) {
+    document.getElementById("routeStart").value = "15";
+    document.getElementById("routeEnd").value = "20";
+    document.getElementById("surgeZone").value = "19";
+    document.getElementById("incLoc").value = "17";
+    document.getElementById("gateZone").value = "5";
+    document.getElementById("routeStart").dataset.init = "1";
+  }
+}
+
+function renderTriageAndGate() {
+  const gBox = document.getElementById("gateQueueBox");
+  if (!state.gate_queue.length) {
+    gBox.innerHTML = `<div style="color:var(--muted);font-size:12px;">Queue is empty.</div>`;
+  } else {
+    gBox.innerHTML = `<table><tr><th>#</th><th>Pilgrim</th><th>Group</th><th>Target</th></tr>` +
+      state.gate_queue.map((g, i) => `<tr><td>${i+1}</td><td>${g.pilgrim_id} (${esc(g.name)})</td><td>${esc(g.group_id)}</td><td>Zone ${g.target_id}</td></tr>`).join("") +
+      `</table>`;
+  }
+
+  const tBox = document.getElementById("triageBox");
+  tBox.innerHTML = `<table><tr><th>Inc#</th><th>Sev</th><th>Type</th><th>Age</th><th>Zone</th></tr>` +
+    state.triage.map(t => {
+      const cls = t.severity <= 1 ? "pill-crit" : (t.severity <= 2 ? "pill-warn" : "pill-ok");
+      return `<tr><td>#${t.incident_id}</td><td><span class="pill ${cls}">P${t.severity}</span></td><td>${esc(t.type)}</td><td>${t.age}</td><td>[${t.location_id}] ${esc(t.location_name)}</td></tr>`;
+    }).join("") + `</table>`;
+}
+
+function renderAuditAndHospitals() {
+  document.getElementById("hospitalBox").innerHTML =
+    `<table><tr><th>Hospital</th><th>Loc</th><th>Beds Free</th><th>Amb</th></tr>` +
+    state.hospitals.map(h => `<tr><td>${esc(h.name)}</td><td>${h.location_id}</td><td><b>${h.available_beds}</b>/${h.total_beds}</td><td>${h.ambulances}</td></tr>`).join("") +
+    `</table>`;
+
+  document.getElementById("auditBox").innerHTML =
+    state.audit_log.slice().reverse().map(line => `<div style="font-size:12px; padding:4px 0; border-bottom:1px solid var(--border);">${esc(line)}</div>`).join("");
+
+  document.getElementById("zonesTableBox").innerHTML =
+    `<table><tr><th>ID</th><th>Name</th><th>Type</th><th>Occupancy</th><th>Linked List</th><th>Status</th></tr>` +
+    state.locations.map(l => {
+      const pct = l.max_capacity > 0 ? (100 * l.current_count / l.max_capacity) : 0;
+      const cls = pct >= 90 ? "pill-crit" : (pct >= 75 ? "pill-warn" : "pill-ok");
+      const lbl = pct >= 90 ? "CRITICAL" : (pct >= 75 ? "WARNING" : "NORMAL");
+      return `<tr><td>${l.id}</td><td>${esc(l.name)}</td><td>${esc(l.type)}</td><td>${l.current_count}/${l.max_capacity} (${pct.toFixed(0)}%)</td><td>${l.roster_count}</td><td><span class="pill ${cls}">${lbl}</span></td></tr>`;
+    }).join("") + `</table>`;
+}
+
+function projectCoord(loc, w, h) {
+  const padX = 54, padY = 54;
+  const nx = (loc.x - 10) / (96 - 10);
+  const ny = 1 - (loc.y - 16) / (28 - 16);
+  return { x: padX + nx * (w - padX * 2), y: padY + ny * (h - padY * 2) };
+}
+
+function drawMap() {
+  if (!state) return;
+  const canvas = document.getElementById("mapCanvas");
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // Subtle region guides
+  ctx.fillStyle = "rgba(255,255,255,0.03)";
+  ctx.fillRect(16, 16, 210, h - 32);
+  ctx.fillRect(240, 16, 330, h - 32);
+  ctx.fillRect(584, 16, 280, h - 32);
+  ctx.fillStyle = "#4b5e73";
+  ctx.font = "bold 11px Segoe UI";
+  ctx.fillText("MASJID AL-HARAM", 28, 34);
+  ctx.fillText("MINA & JAMARAT", 254, 34);
+  ctx.fillText("MUZDALIFAH & ARAFAT", 598, 34);
+
+  const posMap = {};
+  state.locations.forEach(l => { posMap[l.id] = projectCoord(l, w, h); });
+
+  // Active route edge lookup
+  const routeEdges = new Set();
+  for (let i = 0; i + 1 < activeRouteNodes.length; i++) {
+    const a = activeRouteNodes[i], b = activeRouteNodes[i + 1];
+    routeEdges.add(`${a}-${b}`);
+    routeEdges.add(`${b}-${a}`);
+  }
+
+  // Draw edges
+  state.paths.forEach(p => {
+    const a = posMap[p.from], b = posMap[p.to];
+    if (!a || !b) return;
+    const onRoute = routeEdges.has(`${p.from}-${p.to}`);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    if (p.blocked) {
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 2;
+    } else if (onRoute) {
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 4.5;
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 10;
+    } else {
+      ctx.strokeStyle = p.congestion >= 2.0 ? "#f59e0b" : "#2a3c4f";
+      ctx.lineWidth = p.congestion >= 2.0 ? 2.2 : 1.5;
+    }
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  // Draw nodes
+  state.locations.forEach(l => {
+    const pt = posMap[l.id];
+    const pct = l.max_capacity > 0 ? (100 * l.current_count / l.max_capacity) : 0;
+    let fill = "#10b981";
+    if (l.type === "HOSPITAL") fill = "#38bdf8";
+    else if (pct >= 90) fill = "#ef4444";
+    else if (pct >= 75) fill = "#f59e0b";
+    else if (l.is_safe_exit) fill = "#a78bfa";
+
+    const inRoute = activeRouteNodes.includes(l.id);
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, inRoute || selectedZoneId === l.id ? 11 : 8.5, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.lineWidth = inRoute ? 3 : 1.5;
+    ctx.strokeStyle = inRoute ? "#ffffff" : "#0b1117";
+    ctx.stroke();
+
+    ctx.fillStyle = "#e6edf3";
+    ctx.font = "bold 10px Segoe UI";
+    ctx.textAlign = "center";
+    ctx.fillText(String(l.id), pt.x, pt.y + 3.5);
+  });
+}
+
+document.getElementById("mapCanvas").addEventListener("click", async (ev) => {
+  if (!state) return;
+  const canvas = ev.target;
+  const rect = canvas.getBoundingClientRect();
+  const mx = (ev.clientX - rect.left) * (canvas.width / rect.width);
+  const my = (ev.clientY - rect.top) * (canvas.height / rect.height);
+
+  let nearest = null, bestD = 18 * 18;
+  state.locations.forEach(l => {
+    const pt = projectCoord(l, canvas.width, canvas.height);
+    const d2 = (pt.x - mx) ** 2 + (pt.y - my) ** 2;
+    if (d2 < bestD) { bestD = d2; nearest = l; }
+  });
+  if (!nearest) return;
+
+  selectedZoneId = nearest.id;
+  drawMap();
+  const res = await apiGet(`/api/zone-roster?id=${nearest.id}`);
+  const box = document.getElementById("zoneInspector");
+  if (!res.ok) return;
+  box.innerHTML = `<div style="margin-bottom:6px;"><b>[${res.location_id}] ${esc(res.location_name)}</b> &mdash; ${res.total_roster} tracked</div>` +
+    (res.items.length ? `<table><tr><th>ID</th><th>Name</th><th>Risk</th></tr>` +
+      res.items.map(r => `<tr><td>${r.pilgrim_id}</td><td>${esc(r.name)}</td><td>${r.risk}/10</td></tr>`).join("") + `</table>`
+      : `<div style="color:var(--muted);font-size:12px;">No pilgrims currently assigned to this zone's Linked List.</div>`);
+});
+
+async function computeRoute(nearestExit) {
+  const s = document.getElementById("routeStart").value;
+  const t = document.getElementById("routeEnd").value;
+  const amb = document.getElementById("routeAmb").checked ? 1 : 0;
+  const data = await apiGet(`/api/route?start=${s}&target=${t}&amb=${amb}&exit=${nearestExit ? 1 : 0}`);
+  if (!data.ok || !data.route.found) {
+    activeRouteNodes = [];
+    drawMap();
+    document.getElementById("routeOutput").innerHTML = `<span class="pill pill-crit">NO SAFE ROUTE</span> Check blocked paths or ambulance restrictions.`;
+    return;
+  }
+  activeRouteNodes = data.route.path.map(n => n.id);
+  drawMap();
+  const names = data.route.path.map(n => `[${n.id}] ${esc(n.name)}`).join(" &rarr; ");
+  document.getElementById("routeOutput").innerHTML =
+    `<b>${esc(data.route.label)}:</b> ${data.route.total_distance_meters} m &bull; Weighted Cost: <b>${data.route.total_cost_min} min</b><br><span style="color:var(--cyan)">${names}</span>`;
+}
+
+async function toggleBlock(block) {
+  const pathId = Number(document.getElementById("ctrlPathId").value);
+  const res = await apiPost("/api/block", { path_id: pathId, block });
+  toast(res.message);
+  await refreshState();
+}
+
+async function setCongestion() {
+  const pathId = Number(document.getElementById("ctrlPathId").value);
+  const factor = Number(document.getElementById("ctrlCong").value);
+  const res = await apiPost("/api/congestion", { path_id: pathId, factor });
+  toast(res.message);
+  await refreshState();
+}
+
+async function runSurge() {
+  const zoneId = Number(document.getElementById("surgeZone").value);
+  const res = await apiPost("/api/surge", { zone_id: zoneId });
+  if (!res.ok) { toast(res.message); return; }
+  activeRouteNodes = res.after_route.path.map(n => n.id);
+  await refreshState();
+  const beforeTxt = res.before_route.path.map(n => `[${n.id}]`).join(" &rarr; ");
+  const afterTxt = res.after_route.path.map(n => `[${n.id}]`).join(" &rarr; ");
+  document.getElementById("routeOutput").innerHTML =
+    `<span class="pill pill-crit">SURGE ON [${res.zone_id}] ${esc(res.zone_name)}</span> (${res.prev_count} &rarr; ${res.surge_count}/${res.max_capacity})<br>` +
+    `<b>Before:</b> ${beforeTxt} (${res.before_route.total_cost_min} min)<br>` +
+    `<b>Rerouted:</b> <span style="color:var(--cyan)">${afterTxt}</span> (${res.after_route.total_cost_min} min)`;
+  toast("Crowd surge simulated! Click Undo to revert.");
+}
+
+async function runUndo() {
+  const res = await apiPost("/api/undo", {});
+  toast(res.message);
+  await refreshState();
+}
+
+async function lookupHash(byId) {
+  const id = byId ? Number(document.getElementById("hashIdInput").value) : 0;
+  const pass = byId ? "" : encodeURIComponent(document.getElementById("hashPassInput").value.trim());
+  const res = await apiGet(`/api/lookup?id=${id}&passport=${pass}`);
+  const box = document.getElementById("hashResult");
+  if (!res.found) {
+    box.innerHTML = `<span class="pill pill-crit">NOT FOUND</span> ${esc(res.message)}`;
+    return;
+  }
+  const p = res.pilgrim;
+  box.innerHTML = `<span class="pill pill-ok">${esc(res.method)}</span><br>` +
+    `<b>${esc(p.full_name)}</b> (ID ${p.pilgrim_id} &bull; ${esc(p.passport_no)})<br>` +
+    `Age: ${p.age} (${p.gender}) &bull; Nationality: ${esc(p.nationality)} &bull; Blood: ${esc(p.blood_group)}<br>` +
+    `Condition: <b>${esc(p.medical_condition)}</b> &bull; Risk: <b>${p.risk_score}/10</b> &bull; Zone: [${p.camp_location_id}] ${esc(p.camp_name)}`;
+}
+
+async function runLinearSearch() {
+  const q = encodeURIComponent(document.getElementById("linQuery").value.trim());
+  const res = await apiGet(`/api/search?q=${q}`);
+  document.getElementById("linearResult").innerHTML =
+    `<div style="font-size:12px; color:var(--muted);">Matches: ${res.total_matches} (showing up to 40)</div>` +
+    `<table><tr><th>ID</th><th>Name</th><th>Nationality</th><th>Age</th><th>Risk</th></tr>` +
+    res.items.map(p => `<tr><td>${p.pilgrim_id}</td><td>${esc(p.full_name)}</td><td>${esc(p.nationality)}</td><td>${p.age}</td><td>${p.risk_score}</td></tr>`).join("") +
+    `</table>`;
+}
+
+async function runAvlQuery() {
+  const lo = document.getElementById("avlMin").value;
+  const hi = document.getElementById("avlMax").value;
+  const res = await apiGet(`/api/avl-range?min=${lo}&max=${hi}`);
+  document.getElementById("avlMeta").textContent = `AVL Height: ${res.avl_height} | Matches in [${lo}..${hi}]: ${res.total_matches} (showing up to 50 sorted)`;
+  document.getElementById("avlResult").innerHTML =
+    `<table><tr><th>Age</th><th>ID</th><th>Name</th><th>Nationality</th><th>Condition</th><th>Risk</th></tr>` +
+    res.items.map(p => `<tr><td><b>${p.age}</b></td><td>${p.pilgrim_id}</td><td>${esc(p.full_name)}</td><td>${esc(p.nationality)}</td><td>${esc(p.medical_condition)}</td><td>${p.risk_score}/10</td></tr>`).join("") +
+    `</table>`;
+}
+
+async function gateEnqueue() {
+  const pid = Number(document.getElementById("gatePid").value);
+  const zid = Number(document.getElementById("gateZone").value);
+  const res = await apiPost("/api/gate/enqueue", { pilgrim_id: pid, zone_id: zid });
+  toast(res.message);
+  await refreshState();
+}
+
+async function gateAdmit() {
+  const batch = Number(document.getElementById("gateBatch").value);
+  const res = await apiPost("/api/gate/admit", { batch });
+  toast(res.message);
+  await refreshState();
+}
+
+async function reportIncident() {
+  const pid = Number(document.getElementById("incPid").value);
+  const loc = Number(document.getElementById("incLoc").value);
+  const type = document.getElementById("incType").value.trim();
+  const sev = Number(document.getElementById("incSev").value);
+  const res = await apiPost("/api/incident", { pilgrim_id: pid, location_id: loc, type, severity: sev });
+  toast(res.message);
+  await refreshState();
+}
+
+async function dispatchEmergency() {
+  const res = await apiPost("/api/dispatch", {});
+  const box = document.getElementById("dispatchBox");
+  if (!res.ok && !res.incident_id) { toast(res.message); return; }
+  if (res.route && res.route.found) {
+    activeRouteNodes = res.route.path.map(n => n.id);
+    drawMap();
+  }
+  const pathTxt = res.route.path.map(n => `[${n.id}] ${esc(n.name)}`).join(" &rarr; ");
+  box.innerHTML = `<span class="pill pill-crit">DISPATCHED #${res.incident_id} (Sev ${res.severity})</span> <b>${esc(res.patient)}</b> (${esc(res.type)})<br>` +
+    `Hospital: <b>${esc(res.hospital)}</b> &bull; ${res.route.total_distance_meters} m (${res.route.total_cost_min} min)<br>` +
+    `<span style="color:var(--cyan)">${pathTxt}</span>`;
+  toast(`Dispatched #${res.incident_id} to ${res.hospital}`);
+  await refreshState();
+}
+
+async function runBenchmark() {
+  const k = document.getElementById("benchKey").value;
+  const res = await apiGet(`/api/benchmark?key=${k}`);
+  drawBenchChart(res);
+  document.getElementById("benchTable").innerHTML =
+    `<table><tr><th>Algorithm</th><th>Random (us)</th><th>Already Sorted (us)</th><th>Reverse Sorted (us)</th></tr>` +
+    res.rows.map(r => `<tr><td><b>${esc(r.algorithm)}</b></td><td>${r.random_us}</td><td>${r.sorted_us}</td><td>${r.reverse_us}</td></tr>`).join("") +
+    `</table>`;
+}
+
+function drawBenchChart(data) {
+  const canvas = document.getElementById("benchCanvas");
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  let maxV = 10;
+  data.rows.forEach(r => { maxV = Math.max(maxV, r.random_us, r.sorted_us, r.reverse_us); });
+
+  const padL = 70, padB = 42, padT = 32, padR = 30;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+  ctx.strokeStyle = "#253445";
+  ctx.fillStyle = "#8b9bb0";
+  ctx.font = "11px Segoe UI";
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (plotH * i) / 4;
+    const val = Math.round(maxV * (1 - i / 4));
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+    ctx.fillText(val + " us", 8, y + 4);
+  }
+
+  const colors = ["#10b981", "#38bdf8", "#f59e0b"];
+  const labels = ["Random", "Sorted", "Reverse"];
+  const groupW = plotW / data.rows.length;
+  const barW = Math.min(34, (groupW - 36) / 3);
+
+  data.rows.forEach((r, idx) => {
+    const vals = [r.random_us, r.sorted_us, r.reverse_us];
+    const gx = padL + idx * groupW + (groupW - barW * 3 - 12) / 2;
+    vals.forEach((v, bi) => {
+      const bh = (v / maxV) * plotH;
+      const bx = gx + bi * (barW + 6);
+      const by = padT + plotH - bh;
+      ctx.fillStyle = colors[bi];
+      ctx.fillRect(bx, by, barW, bh);
+    });
+    ctx.fillStyle = "#e6edf3";
+    ctx.textAlign = "center";
+    ctx.font = "bold 12px Segoe UI";
+    ctx.fillText(r.algorithm, padL + idx * groupW + groupW / 2, h - 14);
+  });
+
+  // Legend
+  ctx.textAlign = "left";
+  ctx.font = "11px Segoe UI";
+  labels.forEach((lb, i) => {
+    ctx.fillStyle = colors[i];
+    ctx.fillRect(w - 250 + i * 78, 10, 12, 12);
+    ctx.fillStyle = "#e6edf3";
+    ctx.fillText(lb, w - 234 + i * 78, 20);
+  });
+}
+
+async function exportReport() {
+  const res = await apiPost("/api/export", {});
+  toast(res.message);
+  await refreshState();
+}
+
+window.addEventListener("load", () => {
+  refreshState();
+  runAvlQuery();
+});
+</script>
+</body>
+</html>
